@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصاريفنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --green: #43e97b;
+    --text: #e8eaf6;
+    --muted: #8890b5;
+    --border: #2d3258;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #22263a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 20px 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .container { max-width: 600px; margin: 0 auto; padding: 20px 16px; }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .summary-card.total {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-color: var(--accent);
+  }
+
+  .summary-card .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+  .summary-card .amount { font-size: 1.6rem; font-weight: 900; color: var(--green); }
+  .summary-card.total .amount { font-size: 2rem; }
+  .summary-card .sub { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  /* Person tabs */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 50px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* Add expense form */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-row select option { background: var(--card2); }
+
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-add:hover { opacity: 0.9; }
+  .btn-add:active { opacity: 0.8; }
+
+  /* Category breakdown */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .cat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cat-icon { font-size: 1.4rem; }
+  .cat-info .name { font-size: 0.8rem; color: var(--muted); }
+  .cat-info .val { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+  /* Expenses list */
+  .section-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .expense-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .expense-icon { font-size: 1.5rem; min-width: 36px; text-align: center; }
+
+  .expense-info { flex: 1; }
+  .expense-info .cat { font-size: 0.75rem; color: var(--muted); }
+  .expense-info .note { font-size: 0.85rem; color: var(--text); margin-top: 2px; }
+  .expense-info .meta { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  .expense-right { text-align: left; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .expense-amount { font-size: 1.1rem; font-weight: 900; color: var(--green); }
+
+  .person-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .person-badge.husband { background: #1e1b4b; color: var(--accent); }
+  .person-badge.wife { background: #3b1e2e; color: var(--accent2); }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+  .btn-del:hover { opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .empty-state .emoji { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green);
+    color: #0f1117;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: transform 0.3s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💰 مصاريفنا</h1>
+  <p id="today-date"></p>
+</header>
+
+<div class="container">
+
+  <!-- Summary -->
+  <div class="summary-grid" id="summary-grid">
+    <div class="summary-card total">
+      <div class="label">إجمالي المصاريف</div>
+      <div class="amount" id="total-amount">0 جنيه</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">👨 محمد</div>
+      <div class="amount" id="husband-amount">0</div>
+      <div class="sub">جنيه</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">👩 المدام</div>
+      <div class="amount" id="wife-amount">0</div>
+      <div class="sub">جنيه</div>
+    </div>
+  </div>
+
+  <!-- Add Expense -->
+  <div class="form-card">
+    <h2>➕ إضافة مصروف</h2>
+
+    <div class="tabs">
+      <button class="tab active" onclick="selectPerson('husband', this)">👨 أنا (محمد)</button>
+      <button class="tab" onclick="selectPerson('wife', this)">👩 المدام</button>
+    </div>
+
+    <div class="form-row">
+      <label>التصنيف</label>
+      <select id="category">
+        <option value="أكل منزل">🍳 أكل منزل</option>
+        <option value="مدرسة">🎒 مدرسة</option>
+        <option value="سواق">🚗 سواق</option>
+        <option value="أدوية">💊 أدوية</option>
+        <option value="أكل شوارع">🍕 أكل شوارع</option>
+        <option value="صيانة منزلية">🔧 صيانة منزلية</option>
+        <option value="صيانة عربية">🚙 صيانة عربية</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>المبلغ (جنيه)</label>
+      <input type="number" id="amount" placeholder="0" min="0">
+    </div>
+
+    <div class="form-row">
+      <label>ملاحظة (اختياري)</label>
+      <input type="text" id="note" placeholder="مثال: سوبر ماركت كارفور">
+    </div>
+
+    <button class="btn-add" onclick="addExpense()">إضافة المصروف</button>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="section-title">📊 حسب التصنيف</div>
+  <div class="cat-grid" id="cat-grid"></div>
+
+  <!-- Filter -->
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">الكل</button>
+    <button class="filter-btn" onclick="setFilter('husband', this)">👨 محمد</button>
+    <button class="filter-btn" onclick="setFilter('wife', this)">👩 المدام</button>
+  </div>
+
+  <!-- Expenses List -->
+  <div class="section-title">📋 آخر المصاريف</div>
+  <div id="expenses-list"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = {
+  'أكل منزل':     '🍳',
+  'مدرسة':        '🎒',
+  'سواق':         '🚗',
+  'أدوية':        '💊',
+  'أكل شوارع':   '🍕',
+  'صيانة منزلية':'🔧',
+  'صيانة عربية': '🚙'
+};
+
+let selectedPerson = 'husband';
+let filterPerson = 'all';
+let allExpenses = [];
+
+function selectPerson(person, btn) {
+  selectedPerson = person;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setFilter(f, btn) {
+  filterPerson = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function loadExpenses() {
+  const res = await fetch('/api/expenses');
+  allExpenses = await res.json();
+  render();
+}
+
+function render() {
+  renderSummary();
+  renderCategories();
+  renderList();
+}
+
+function renderSummary() {
+  const total = allExpenses.reduce((s, e) => s + e.amount, 0);
+  const husband = allExpenses.filter(e => e.person === 'husband').reduce((s, e) => s + e.amount, 0);
+  const wife = allExpenses.filter(e => e.person === 'wife').reduce((s, e) => s + e.amount, 0);
+  document.getElementById('total-amount').textContent = total.toLocaleString('ar-EG') + ' جنيه';
+  document.getElementById('husband-amount').textContent = husband.toLocaleString('ar-EG');
+  document.getElementById('wife-amount').textContent = wife.toLocaleString('ar-EG');
+}
+
+function renderCategories() {
+  const grid = document.getElementById('cat-grid');
+  const totals = {};
+  for (const cat of Object.keys(CATEGORIES)) totals[cat] = 0;
+  allExpenses.forEach(e => { if (totals[e.category] !== undefined) totals[e.category] += e.amount; });
+  grid.innerHTML = Object.entries(totals).map(([cat, val]) => `
+    <div class="cat-card">
+      <span class="cat-icon">${CATEGORIES[cat]}</span>
+      <div class="cat-info">
+        <div class="name">${cat}</div>
+        <div class="val">${val.toLocaleString('ar-EG')} ج</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderList() {
+  const list = document.getElementById('expenses-list');
+  let filtered = [...allExpenses].reverse();
+  if (filterPerson !== 'all') filtered = filtered.filter(e => e.person === filterPerson);
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="emoji">📭</span>مفيش مصاريف لحد دلوقتي</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(e => `
+    <div class="expense-item">
+      <div class="expense-icon">${CATEGORIES[e.category] || '💸'}</div>
+      <div class="expense-info">
+        <div class="cat">${e.category}</div>
+        ${e.note ? `<div class="note">${e.note}</div>` : ''}
+        <div class="meta">${formatDate(e.date)}</div>
+      </div>
+      <div class="expense-right">
+        <div class="expense-amount">${e.amount.toLocaleString('ar-EG')} ج</div>
+        <span class="person-badge ${e.person}">${e.person === 'husband' ? '👨 محمد' : '👩 المدام'}</span>
+        <button class="btn-del" onclick="deleteExpense(${e.id})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+async function addExpense() {
+  const category = document.getElementById('category').value;
+  const amount = parseFloat(document.getElementById('amount').value);
+  const note = document.getElementById('note').value.trim();
+
+  if (!amount || amount <= 0) { showToast('⚠️ ادخل مبلغ صح'); return; }
+
+  const res = await fetch('/api/expenses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ person: selectedPerson, category, amount, note })
+  });
+
+  if (res.ok) {
+    const newExp = await res.json();
+    allExpenses.push(newExp);
+    document.getElementById('amount').value = '';
+    document.getElementById('note').value = '';
+    render();
+    showToast('✅ اتضاف المصروف');
+  }
+}
+
+async function deleteExpense(id) {
+  if (!confirm('تمسح المصروف ده؟')) return;
+  await fetch(`/api/expenses/${id}`, { method: 'DELETE' });
+  allExpenses = allExpenses.filter(e => e.id !== id);
+  render();
+  showToast('🗑️ اتمسح');
+}
+
+// Set today's date
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('ar-EG', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+});
+
+loadExpenses();
+</script>
+</body>
+</html>
